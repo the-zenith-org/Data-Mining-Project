@@ -1,0 +1,162 @@
+{
+  "name": "Job Market Skill Demand ETL (Scheduled Micro-Batch)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-6h",
+      "name": "Schedule Trigger (Every 6h Micro-Batch)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 220]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger-demo",
+      "name": "Manual Trigger (Class Demo)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 420]
+    },
+    {
+      "parameters": {
+        "url": "https://remoteok.com/api",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "fetch-remoteok",
+      "name": "HTTP Fetch RemoteOK API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 220]
+    },
+    {
+      "parameters": {
+        "url": "https://www.arbeitnow.com/api/job-board-api",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "fetch-arbeitnow",
+      "name": "HTTP Fetch Arbeitnow API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst batchId = 'n8n_' + new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);\nconst out = [];\n\nfor (const item of $input.all()) {\n  const d = item.json;\n  if (Array.isArray(d.data)) {\n    // Arbeitnow response\n    for (const job of d.data.slice(0, 50)) {\n      if (!job.title) continue;\n      const raw = JSON.stringify(job);\n      const hash = crypto.createHash('sha256').update(raw).digest('hex');\n      out.push({\n        json: {\n          batch_id: batchId,\n          source_name: 'arbeitnow',\n          source_job_id: String(job.slug || job.url),\n          raw_payload: job,\n          payload_hash: hash,\n          title: job.title,\n          description: String(job.description || '').replace(/<[^>]+>/g, ' ').slice(0, 2000)\n        }\n      });\n    }\n  } else if (d.position) {\n    // RemoteOK item\n    const raw = JSON.stringify(d);\n    const hash = crypto.createHash('sha256').update(raw).digest('hex');\n    out.push({\n      json: {\n        batch_id: batchId,\n        source_name: 'remoteok',\n        source_job_id: String(d.id || d.slug || d.url),\n        raw_payload: d,\n        payload_hash: hash,\n        title: d.position,\n        description: String(d.description || '').replace(/<[^>]+>/g, ' ').slice(0, 2000)\n      }\n    });\n  }\n}\nreturn out;"
+      },
+      "id": "normalize-bronze",
+      "name": "Prepare Bronze Records & SHA-256 Hash",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 320]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO bronze.raw_job_postings (batch_id, source_name, source_job_id, raw_payload, payload_hash)\nVALUES ($1, $2, $3, $4::jsonb, $5)\nON CONFLICT (source_name, source_job_id, payload_hash) DO NOTHING;",
+        "options": {
+          "queryReplacement": "={{ [$json.batch_id, $json.source_name, $json.source_job_id, JSON.stringify($json.raw_payload), $json.payload_hash] }}"
+        }
+      },
+      "id": "load-bronze-pg",
+      "name": "Load Bronze Layer (PostgreSQL)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [980, 320],
+      "notesInFlow": true,
+      "notes": "Configure PostgreSQL credential pointing to host=postgres, db=job_market_dw, user=jobmarket"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ system_instruction: { parts: [{ text: 'Extract role_family, seniority_level, work_mode, salary_min_usd, salary_max_usd, and skills [{name, category}] as strict JSON.' }] }, contents: [{ parts: [{ text: 'Title: ' + $json.title + '\\nDescription: ' + $json.description }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "llm-gemini-extract",
+      "name": "LLM Extraction (Gemini Structured JSON)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1240, 320],
+      "continueOnFail": true,
+      "notesInFlow": true,
+      "notes": "Optional: set GEMINI_API_KEY in n8n env; Python bronze_to_silver handles fallback if skipped."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/transform",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ batch_id: $('Prepare Bronze Records & SHA-256 Hash').first().json.batch_id }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "trigger-silver-gold",
+      "name": "Trigger Silver & Gold Medallion Refresh",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1500, 320],
+      "executeOnce": true,
+      "notesInFlow": true,
+      "notes": "Calls local Python bridge (`python -m etl.webhook_server`) to run Silver cleaning/dedup and Gold Data Mart refresh."
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Every 6h Micro-Batch)": {
+      "main": [
+        [
+          { "node": "HTTP Fetch RemoteOK API", "type": "main", "index": 0 },
+          { "node": "HTTP Fetch Arbeitnow API", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Manual Trigger (Class Demo)": {
+      "main": [
+        [
+          { "node": "HTTP Fetch RemoteOK API", "type": "main", "index": 0 },
+          { "node": "HTTP Fetch Arbeitnow API", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "HTTP Fetch RemoteOK API": {
+      "main": [[{ "node": "Prepare Bronze Records & SHA-256 Hash", "type": "main", "index": 0 }]]
+    },
+    "HTTP Fetch Arbeitnow API": {
+      "main": [[{ "node": "Prepare Bronze Records & SHA-256 Hash", "type": "main", "index": 0 }]]
+    },
+    "Prepare Bronze Records & SHA-256 Hash": {
+      "main": [[{ "node": "Load Bronze Layer (PostgreSQL)", "type": "main", "index": 0 }]]
+    },
+    "Load Bronze Layer (PostgreSQL)": {
+      "main": [[{ "node": "LLM Extraction (Gemini Structured JSON)", "type": "main", "index": 0 }]]
+    },
+    "LLM Extraction (Gemini Structured JSON)": {
+      "main": [[{ "node": "Trigger Silver & Gold Medallion Refresh", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
