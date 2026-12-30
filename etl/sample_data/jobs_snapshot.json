@@ -1,0 +1,159 @@
+[
+  {
+    "source_name": "remoteok",
+    "source_job_id": "snap-1001",
+    "payload": {
+      "id": "snap-1001",
+      "position": "Senior Data Engineer",
+      "company": "CloudScale Analytics",
+      "location": "Remote, USA",
+      "tags": ["python", "sql", "spark", "airflow", "aws", "dbt"],
+      "salary_min": 145000,
+      "salary_max": 175000,
+      "date": "2026-12-28T10:00:00Z",
+      "url": "https://remoteok.com/remote-jobs/snap-1001",
+      "description": "<p>Build scalable ETL pipelines using Python, PySpark, Apache Airflow, dbt, PostgreSQL, and Snowflake on AWS. 5+ years experience required.</p>"
+    }
+  },
+  {
+    "source_name": "remoteok",
+    "source_job_id": "snap-1002",
+    "payload": {
+      "id": "snap-1002",
+      "position": "Machine Learning Engineer (LLM / GenAI)",
+      "company": "VectorMind AI",
+      "location": "Worldwide",
+      "tags": ["python", "pytorch", "llm", "docker", "kubernetes", "gcp"],
+      "salary_min": 160000,
+      "salary_max": 210000,
+      "date": "2026-12-28T14:30:00Z",
+      "url": "https://remoteok.com/remote-jobs/snap-1002",
+      "description": "<p>Design RAG and LLM workflows with PyTorch, Python, FastAPI, Docker, and Kubernetes on GCP.</p>"
+    }
+  },
+  {
+    "source_name": "remoteok",
+    "source_job_id": "snap-1003",
+    "payload": {
+      "id": "snap-1003",
+      "position": "Data Analyst",
+      "company": "FinPulse",
+      "location": "Remote, Europe",
+      "tags": ["sql", "python", "tableau", "powerbi", "excel"],
+      "salary_min": 75000,
+      "salary_max": 95000,
+      "date": "2026-12-27T09:15:00Z",
+      "url": "https://remoteok.com/remote-jobs/snap-1003",
+      "description": "<p>Analyze financial KPIs using SQL, PostgreSQL, Python, Tableau, and Power BI. 2+ years experience.</p>"
+    }
+  },
+  {
+    "source_name": "arbeitnow",
+    "source_job_id": "snap-2001",
+    "payload": {
+      "slug": "snap-2001",
+      "title": "Junior Data Scientist",
+      "company_name": "Nordic Insights GmbH",
+      "location": "Berlin, Germany",
+      "remote": false,
+      "tags": ["python", "sql", "scikit-learn", "pandas"],
+      "created_at": 1798365600,
+      "url": "https://www.arbeitnow.com/jobs/snap-2001",
+      "description": "<p>Join our analytics team in Berlin (Hybrid). Work with Python, pandas, scikit-learn, and SQL. Salary: €58,000 - €72,000 per year.</p>"
+    }
+  },
+  {
+    "source_name": "arbeitnow",
+    "source_job_id": "snap-2002",
+    "payload": {
+      "slug": "snap-2002",
+      "title": "Lead Data Platform Engineer",
+      "company_name": "EuroStream Tech",
+      "location": "Munich, Germany",
+      "remote": true,
+      "tags": ["kafka", "spark", "scala", "kubernetes", "terraform", "aws"],
+      "created_at": 1798452000,
+      "url": "https://www.arbeitnow.com/jobs/snap-2002",
+      "description": "<p>Architect real-time streaming platforms with Apache Kafka, Apache Spark, Scala, Python, Terraform, and Kubernetes on AWS. Compensation: $155k - $185k.</p>"
+    }
+  },
+  {
+    "source_name": "remoteok",
+    "source_job_id": "snap-1004",
+    "payload": {
+      "id": "snap-1004",
+      "position": "Backend Engineer (Python / FastAPI)",
+      "company": "DataBridge IO",
+      "location": "Remote, North America",
+      "tags": ["python", "fastapi", "postgresql", "redis", "docker"],
+      "salary_min": 120000,
+      "salary_max": 145000,
+      "date": "2026-12-26T16:00:00Z",
+      "url": "https://remoteok.com/remote-jobs/snap-1004",
+      "description": "<p>Build high-throughput REST APIs using Python, FastAPI, PostgreSQL, Redis, Docker, and CI/CD.</p>"
+    }
+  },
+  {
+    "source_name": "remoteok",
+    "source_job_id": "snap-1005",
+    "payload": {
+      "id": "snap-1005",
+      "position": "Senior Full-Stack Engineer",
+      "company": "BrightCart",
+      "location": "Remote, USA",
+      "tags": ["typescript", "react", "nodejs", "postgresql", "aws"],
+      "salary_min": 135000,
+      "salary_max": 165000,
+      "date": "2026-12-25T12:00:00Z",
+      "url": "https://remoteok.com/remote-jobs/snap-1005",
+      "description": "<p>Develop e-commerce dashboards using TypeScript, React, Node.js, GraphQL, PostgreSQL, and AWS.</p>"
+    }
+  },
+  {
+    "source_name": "arbeitnow",
+    "source_job_id": "snap-2003",
+    "payload": {
+      "slug": "snap-2003",
+      "title": "DevOps & Cloud Engineer",
+      "company_name": "KubeCraft",
+      "location": "London, UK",
+      "remote": true,
+      "tags": ["aws", "terraform", "kubernetes", "docker", "linux"],
+      "created_at": 1798279200,
+      "url": "https://www.arbeitnow.com/jobs/snap-2003",
+      "description": "<p>Automate cloud infrastructure with Terraform, Kubernetes, Docker, Linux, Bash, and AWS. Salary: £85,000 - £105,000.</p>"
+    }
+  },
+  {
+    "source_name": "remoteok",
+    "source_job_id": "snap-1006",
+    "payload": {
+      "id": "snap-1006",
+      "position": "Mid-Level Data Engineer",
+      "company": "RetailMetrics",
+      "location": "Remote, APAC",
+      "tags": ["python", "sql", "bigquery", "dbt", "gcp", "airflow"],
+      "salary_min": 95000,
+      "salary_max": 120000,
+      "date": "2026-12-29T06:00:00Z",
+      "url": "https://remoteok.com/remote-jobs/snap-1006",
+      "description": "<p>Own Medallion data warehouse models in BigQuery and dbt, orchestrated with Apache Airflow on GCP.</p>"
+    }
+  },
+  {
+    "source_name": "remoteok",
+    "source_job_id": "snap-1007",
+    "payload": {
+      "id": "snap-1007",
+      "position": "Senior Data Scientist",
+      "company": "HealthAI Labs",
+      "location": "Remote, USA",
+      "tags": ["python", "sql", "pytorch", "scikit-learn", "aws", "streamlit"],
+      "salary_min": 150000,
+      "salary_max": 180000,
+      "date": "2026-12-29T08:00:00Z",
+      "url": "https://remoteok.com/remote-jobs/snap-1007",
+      "description": "<p>Train predictive healthcare models in Python, scikit-learn, and PyTorch; deploy interactive Streamlit dashboards on AWS.</p>"
+    }
+  }
+]
